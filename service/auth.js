@@ -8,7 +8,7 @@ const sendMailVerfication = require('./mailerService')
 const register = async (body) => {
 
     if (!body.name || !body.email || !body.password) {
-        throw new Error('Name, Email, Password is required ')
+        throw new Error('Name, Email, Password is required')
     }
 
     let checkemail = await user.getByEmail(body.email)
@@ -29,7 +29,13 @@ const register = async (body) => {
         verificatoinExpires
     })
 
-    await sendMailVerfication.sendVerificationEmail(body.email, verificationToken)
+    try {
+        await sendMailVerfication.sendVerificationEmail(body.email, verificationToken)
+    } catch (emailError) {
+        console.error('Failed to send verification email:', emailError.message);
+        // Registration succeeded but email failed — don't fail the whole request,
+        // user can request a resend later.
+    }
 
     const row = await user.findById(result)
 
@@ -38,19 +44,18 @@ const register = async (body) => {
 
 const login = async (body) => {
     if (!body.email || !body.password) {
-        throw new Error(' Email, Password is required ')
+        throw new Error('Email, Password is required')
     }
 
     let userInfo = await user.getByEmail(body.email)
 
-    if (userInfo.length == 0) {
-        throw new Error('Email or Password id invalid')
+    if (userInfo.length === 0) {
+        throw new Error('Email or Password is invalid')
     }
 
     let isMatch = await bcrypt.compare(body.password, userInfo[0].password)
-    // console.log(isMatch);
     if (!isMatch) {
-        console.log('Email or Password id invalid ');
+        throw new Error('Email or Password is invalid')
     }
 
     if (!userInfo[0].is_verified) {
@@ -64,7 +69,7 @@ const login = async (body) => {
         },
         jwtConfig.secret,
         {
-            expiresIn: jwtConfig.exprieIn
+            expiresIn: jwtConfig.expireIn
         }
     )
 
@@ -88,46 +93,43 @@ const getById = async (id) => {
 }
 
 const verifyEmail = async (token) => {
-    console.log(token);
-
     if (!token) {
-        throw new Error("Token is reqired");
-
+        throw new Error("Token is required");
     }
 
     let userInfo = await user.findVerificationToken(token)
 
-    if (userInfo.length == 0) {
-        throw new Error("Invalid Token");
+    if (userInfo.length === 0) {
+        throw new Error("Invalid or expired verification token");
     }
 
     if (userInfo[0].is_verified) {
-        throw new Error("Email is already Verify");
+        throw new Error("Email is already verified");
     }
 
-    if (!userInfo[0].verification_expires || userInfo[0].verification_expires < new Date()) {
-        throw new Error("Token is expires");
+    if (!userInfo[0].verification_expires || new Date(userInfo[0].verification_expires) < new Date()) {
+        throw new Error("Verification token has expired");
     }
 
     await user.verifyEmail(userInfo[0].id);
 
-    return { message: 'Email Verify Successfully' }
+    return { message: 'Email verified successfully' }
 
 }
 
 const resendVerificationEmail = async (email) => {
     if (!email) {
-        throw new Error("Email is reqired");
+        throw new Error("Email is required");
     }
 
     const userInfo = await user.getByEmail(email)
 
-    if (userInfo.length == 0) {
-        throw new Error("Invalid Email")
+    if (userInfo.length === 0) {
+        throw new Error("No account found with this email")
     }
 
     if (userInfo[0].is_verified) {
-        throw new Error("Email is already Verify")
+        throw new Error("Email is already verified")
     }
 
     const verificationToken = crypto.randomBytes(32).toString('hex');
@@ -136,11 +138,15 @@ const resendVerificationEmail = async (email) => {
     await user.resendVerificationEmail({
         verificationToken,
         verificatoinExpires,
-        id : userInfo[0].id
+        id: userInfo[0].id
     })
 
-    await sendMailVerfication.sendVerificationEmail(email, verificationToken)
-
+    try {
+        await sendMailVerfication.sendVerificationEmail(email, verificationToken)
+    } catch (emailError) {
+        console.error('Failed to resend verification email:', emailError.message);
+        throw new Error('Failed to send verification email. Please try again later.')
+    }
 
     return { message: 'Verification email resent successfully' }
 }

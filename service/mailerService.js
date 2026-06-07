@@ -3,11 +3,12 @@ const transporter = require('../config/mailer');
 const sendVerificationEmail = async (to, token) => {
     const verificationLink = `http://localhost:3000/api/auth/verify-email?token=${token}`;
 
-    await transporter.sendMail({
-        from: `My App <noreply@myapp.com>`, // Professional "From" header
-        to,
-        subject: 'Confirm your email address',
-        html: `
+    try {
+        await transporter.sendMail({
+            from: `My App <noreply@myapp.com>`,
+            to,
+            subject: 'Confirm your email address',
+            html: `
     <!DOCTYPE html>
     <html>
     <head>
@@ -75,7 +76,11 @@ const sendVerificationEmail = async (to, token) => {
     </body>
     </html>
     `
-    });
+        });
+    } catch (error) {
+        console.error(`Failed to send verification email to ${to}:`, error.message);
+        throw new Error(`Email delivery failed: ${error.message}`);
+    }
 };
 
 module.exports = { sendVerificationEmail };
