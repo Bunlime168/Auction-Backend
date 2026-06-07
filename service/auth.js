@@ -2,8 +2,8 @@ const user = require('../model/users')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const jwtConfig = require('../config/jwt')
-const crypto = require('crypto')
 const sendMailVerfication = require('./mailerService')
+const { generateVerificationToken } = require('../utils/token')
 
 const register = async (body) => {
 
@@ -18,8 +18,7 @@ const register = async (body) => {
     }
 
     const hashPassword = await bcrypt.hash(body.password, 10);
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    const verificatoinExpires = new Date(Date.now() + 3 * 60 * 1000);
+    const { token: verificationToken, expires: verificatoinExpires } = generateVerificationToken();
 
     const result = await user.create({
         name: body.name,
@@ -130,8 +129,7 @@ const resendVerificationEmail = async (email) => {
         throw new Error("Email is already Verify")
     }
 
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    const verificatoinExpires = new Date(Date.now() + 3 * 60 * 1000);
+    const { token: verificationToken, expires: verificatoinExpires } = generateVerificationToken();
 
     await user.resendVerificationEmail({
         verificationToken,

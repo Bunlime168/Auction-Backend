@@ -1,18 +1,17 @@
+const { error } = require('../utils/response')
+
 const validate = (schema) => (req, res, next) => {
-    const { error, value } = schema.validate(req.body, {
+    const { error: validationError, value } = schema.validate(req.body, {
         abortEarly: true,
-        allowUnknow: true
+        allowUnknown: true
     })
 
-    if (error) {
-        return res.json({
-            message: 'Validate Error',
-            details: error.details.map((d) => d.message)
-        })
+    if (validationError) {
+        return error(res, validationError.details.map((d) => d.message).join(', '))
     }
 
-    req.validatedData = value   
-    next(); 
+    req.validatedData = value
+    next();
 
 }
 

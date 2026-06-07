@@ -1,122 +1,36 @@
 const auth = require('../service/auth')
+const asyncHandler = require('../utils/asyncHandler')
+const { success } = require('../utils/response')
 
+const register = asyncHandler(async (req, res) => {
+    let result = await auth.register(req.validatedData)
+    success(res, 'Register User Successfully', result)
+})
 
-const register = async (req, res) => {
+const login = asyncHandler(async (req, res) => {
+    let result = await auth.login(req.validatedData)
+    success(res, 'Login User Successfully', result)
+})
 
-    try {
-        let result = await auth.register(req.validatedData);
+const getMe = asyncHandler(async (req, res) => {
+    const row = await auth.getById(req.user.id)
+    success(res, 'Get User Successfully', row[0])
+})
 
-        res.json({
-            result: true,
-            msg: 'Register User Successfully',
-            data: result
-        })
+const logout = asyncHandler(async (req, res) => {
+    await auth.logout(req.user.id)
+    success(res, 'Logout Successfully')
+})
 
-    } catch (error) {
-        console.log(error);
+const verifyEmail = asyncHandler(async (req, res) => {
+    let row = await auth.verifyEmail(req.query.token)
+    success(res, row.message)
+})
 
-        res.json({
-            result: false,
-            msg: error.message,
-        })
-    }
-}
-
-const login = async (req, res) => {
-    try {
-        let result = await auth.login(req.validatedData)
-
-        res.json({
-            result: true,
-            msg: 'Login User Successfully',
-            data: result
-        })
-
-    } catch (error) {
-        console.log(error);
-
-        res.json({
-            result: false,
-            msg: error.message,
-        })
-    }
-
-}
-
-const getMe = async (req, res) => {
-    try {
-        const row = await auth.getById(req.user.id)
-
-        res.json({
-            result: true,
-            msg: 'Get User Successfully',
-            data: row[0]
-        })
-
-    } catch (error) {
-        console.log(error);
-
-        res.json({
-            result: false,
-            msg: error.message,
-        })
-    }
-
-}
-
-
-const logout = async (req, res) => {
-    try {
-        const row = await auth.logout(req.user.id)
-
-        res.json({
-            result: true,
-            msg: 'Logout Successfully',
-            data: []
-        })
-
-    } catch (error) {
-        res.json({
-            result: false,
-            msg: "invalid Token or expired"
-        })
-    }
-}
-
-const verifyEmail = async (req, res) => {
-    try {
-        let row = await auth.verifyEmail(req.query.token)
-        res.json({
-            result: true,
-            msg: row.message,
-            data: []
-        })
-
-    } catch (error) {
-        console.log(error);
-        res.json({
-            result: false,
-            msg: error.message
-        })
-    }
-}
-
-const resendVerificationEmail = async (req, res) => {
-    try {
-        let row = await auth.resendVerificationEmail(req.validatedData.email)
-        res.json({
-            result: true,
-            msg: row.message,
-            data: []
-        })
-    } catch (error) {
-        console.log(error);
-        res.json({
-            result: false,
-            msg: error.message
-        })
-    }
-}
+const resendVerificationEmail = asyncHandler(async (req, res) => {
+    let row = await auth.resendVerificationEmail(req.validatedData.email)
+    success(res, row.message)
+})
 
 module.exports = {
     register,
@@ -125,5 +39,4 @@ module.exports = {
     logout,
     verifyEmail,
     resendVerificationEmail
-
 }
