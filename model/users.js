@@ -40,7 +40,7 @@ const findVerificationToken = async (token) => {
 }
 
 const verifyEmail = async (id) => {
-    let [row] = await pool.query('update users set is_verified = 1')
+    let [row] = await pool.query('update users set is_verified = 1 where id = ?', [id])
 
     return row
 }

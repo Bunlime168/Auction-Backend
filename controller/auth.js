@@ -6,7 +6,7 @@ const register = async (req, res) => {
     try {
         let result = await auth.register(req.validatedData);
 
-        res.json({
+        res.status(201).json({
             result: true,
             msg: 'Register User Successfully',
             data: result
@@ -15,7 +15,7 @@ const register = async (req, res) => {
     } catch (error) {
         console.log(error);
 
-        res.json({
+        res.status(400).json({
             result: false,
             msg: error.message,
         })
@@ -35,7 +35,7 @@ const login = async (req, res) => {
     } catch (error) {
         console.log(error);
 
-        res.json({
+        res.status(401).json({
             result: false,
             msg: error.message,
         })
@@ -56,7 +56,7 @@ const getMe = async (req, res) => {
     } catch (error) {
         console.log(error);
 
-        res.json({
+        res.status(500).json({
             result: false,
             msg: error.message,
         })
@@ -76,7 +76,7 @@ const logout = async (req, res) => {
         })
 
     } catch (error) {
-        res.json({
+        res.status(500).json({
             result: false,
             msg: "invalid Token or expired"
         })
@@ -94,7 +94,7 @@ const verifyEmail = async (req, res) => {
 
     } catch (error) {
         console.log(error);
-        res.json({
+        res.status(400).json({
             result: false,
             msg: error.message
         })
@@ -111,7 +111,7 @@ const resendVerificationEmail = async (req, res) => {
         })
     } catch (error) {
         console.log(error);
-        res.json({
+        res.status(400).json({
             result: false,
             msg: error.message
         })

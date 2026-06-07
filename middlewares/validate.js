@@ -1,11 +1,11 @@
 const validate = (schema) => (req, res, next) => {
     const { error, value } = schema.validate(req.body, {
         abortEarly: true,
-        allowUnknow: true
+        allowUnknown: true
     })
 
     if (error) {
-        return res.json({
+        return res.status(400).json({
             message: 'Validate Error',
             details: error.details.map((d) => d.message)
         })

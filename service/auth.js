@@ -48,9 +48,8 @@ const login = async (body) => {
     }
 
     let isMatch = await bcrypt.compare(body.password, userInfo[0].password)
-    // console.log(isMatch);
     if (!isMatch) {
-        console.log('Email or Password id invalid ');
+        throw new Error('Email or Password is invalid')
     }
 
     if (!userInfo[0].is_verified) {

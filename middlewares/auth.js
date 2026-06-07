@@ -7,17 +7,17 @@ const login = async (req, res, next) => {
     try {
         let authheader = req.headers.authorization
         if (!authheader) {
-            res.json({
+            return res.status(401).json({
                 result: false,
-                massage: "you need login"
+                message: "you need login"
             })
         }
 
         let parts = authheader.split(' ');
-        if (parts.length !== 2 || parts[0] != 'Bearer') {
-            res.json({
+        if (parts.length !== 2 || parts[0] !== 'Bearer') {
+            return res.status(401).json({
                 result: false,
-                massage: "Invalid token"
+                message: "Invalid token"
             })
         }
 
@@ -26,17 +26,19 @@ const login = async (req, res, next) => {
 
         let userInfo = await user.findByToken(token)
 
-        if (userInfo.length == 0) {
-            throw new error('Invaild Token or expired');
-
+        if (userInfo.length === 0) {
+            return res.status(401).json({
+                result: false,
+                message: "Invalid token or expired"
+            })
         }
 
         req.user = decode
         next();
     } catch (error) {
-        res.json({
+        return res.status(401).json({
             result: false,
-            massage: "Invalid token or expired"
+            message: "Invalid token or expired"
         })
     }
 
